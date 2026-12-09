@@ -175,10 +175,43 @@ class GatewaySocket(
             else Result.success(resp)
         }
 
+    /** 已 resume 过的会话，避免每次重复订阅 */
+    private val resumed = ConcurrentHashMap<String, Boolean>()
+
     /**
-     * 发消息。实测唯一需要的方法：prompt.submit
+     * 订阅/恢复一个会话。
+     *
+     * 实测：直接 prompt.submit 会被拒，返回
+     *   {"error":{"code":4001,"message":"permission_denied",
+     *             "data":{"field":"subscription","detail":"resume required"}}}
+     * 必须先 session.resume 才能往这个会话发消息。
+     */
+    suspend fun resumeSession(sessionId: String): Result<Unit> {
+        if (resumed[sessionId] == true) return Result.success(Unit)
+        val params = buildJsonObject { put("session_id", sessionId) }
+        return call("session.resume", params).map { resp ->
+            val err = resp["error"]
+            if (err != null) {
+                val msg = (err as? JsonObject)?.get("message")?.jsonPrimitive?.content
+                    ?: err.toString()
+                throw IllegalStateException("恢复会话失败：$msg")
+            }
+            resumed[sessionId] = true
+            Unit
+        }
+    }
+
+    /**
+     * 发消息：先 session.resume，再 prompt.submit。
+     * 成功返回 admission_id（服务端已受理）。
      */
     suspend fun submitPrompt(sessionId: String, text: String): Result<Unit> {
+        // 第一步：订阅
+        resumeSession(sessionId).onFailure {
+            return Result.failure(it)
+        }
+
+        // 第二步：提交
         val params = buildJsonObject {
             put("session_id", sessionId)
             put("text", text)
@@ -188,9 +221,13 @@ class GatewaySocket(
         return call("prompt.submit", params).map { resp ->
             val err = resp["error"]
             if (err != null) {
-                val msg = (err as? JsonObject)?.get("message")?.jsonPrimitive?.content
-                    ?: err.toString()
-                throw IllegalStateException("服务端拒绝：$msg")
+                val o = err as? JsonObject
+                val msg = o?.get("message")?.jsonPrimitive?.content ?: err.toString()
+                val detail = ((o?.get("data") as? JsonObject)
+                    ?.get("detail"))?.jsonPrimitive?.content
+                throw IllegalStateException(
+                    if (detail != null) "$msg（$detail）" else msg
+                )
             }
             Unit
         }
