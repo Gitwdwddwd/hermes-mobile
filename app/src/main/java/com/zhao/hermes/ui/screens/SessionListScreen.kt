@@ -43,7 +43,8 @@ fun SessionListScreen(
     onNewChat: () -> Unit,
     onQuery: (String) -> Unit,
     onOpen: (Session) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onConfig: () -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
         // ---------- 顶栏 ----------
@@ -144,24 +145,46 @@ fun SessionListScreen(
 
         // ---------- 错误提示 ----------
         if (st.error != null) {
-            Box(
+            Column(
                 Modifier
                     .padding(horizontal = 16.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(c.warnBg)
-                    .clickable(onClick = onRetry)
                     .padding(14.dp)
             ) {
-                Column {
-                    Text(
-                        "连不上，点此重试",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = c.warnTx
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(st.error, fontSize = 11.5.sp, color = c.warnTx.copy(alpha = 0.8f))
+                Text(
+                    st.error,
+                    fontSize = 12.5.sp,
+                    color = c.warnTx,
+                    lineHeight = 19.sp
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // 需要填地址/密码时，直接进设置
+                    val needConfig = st.error.contains("去填") || st.error.contains("去设置")
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(100))
+                            .background(c.warnTx)
+                            .clickable { if (needConfig) onConfig() else onRetry() }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            if (needConfig) "去设置" else "重试",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = androidx.compose.ui.graphics.Color.White
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(100))
+                            .clickable(onClick = onConfig)
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                    ) {
+                        Text("服务器设置", fontSize = 12.5.sp, color = c.warnTx)
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))

@@ -151,8 +151,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         val st = _s.value
         val srv = st.curServer
-        if (srv == null || srv.baseUrl.isBlank()) {
-            _s.update { it.copy(error = "还没有填服务器地址", loading = false) }
+        if (srv == null) {
+            _s.update { it.copy(error = "还没选服务器，点此去设置", loading = false) }
+            return
+        }
+        if (srv.baseUrl.isBlank()) {
+            _s.update { it.copy(error = "还没填服务器地址，点此去填", loading = false) }
             return
         }
         viewModelScope.launch {
@@ -167,6 +171,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     it.copy(
                         loading = false,
                         error = "连不上 ${srv.name}\n${ping.exceptionOrNull()?.message ?: ""}"
+                    )
+                }
+                return@launch
+            }
+            // 没密码时直接提示，避免后续请求全部失败
+            if (pwd.isBlank()) {
+                _s.update {
+                    it.copy(
+                        loading = false,
+                        error = "还没填密码，点此去填（默认 hermes2026）"
                     )
                 }
                 return@launch

@@ -99,7 +99,8 @@ private fun App(vm: MainViewModel = viewModel()) {
                         onNewChat = { vm.toast("新建对话（点会话内的输入框可发消息）") },
                         onQuery = { vm.setQuery(it) },
                         onOpen = { vm.openSession(it) },
-                        onRetry = { vm.refresh() }
+                        onRetry = { vm.refresh() },
+                        onConfig = { serverPanel = true }
                     )
 
                     tab == Tab.Cron -> CronScreen(st.cronJobs, c) { vm.toast(it) }

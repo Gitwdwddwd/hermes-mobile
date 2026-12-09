@@ -73,7 +73,8 @@ class Prefs(private val ctx: Context) {
         Server(
             id = "home",
             name = "家里电脑",
-            baseUrl = "",
+            // 预置当前隧道地址；地址会变，变了在 App 里改
+            baseUrl = "https://printed-cursor-causes-issues.trycloudflare.com",
             note = "笔记本 · 关机就断"
         ),
         Server(
