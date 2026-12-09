@@ -205,7 +205,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 _s.update {
                     it.copy(
                         sessions = list, agents = agents,
-                        loading = false, error = null
+                        loading = false,
+                        error = if (list.isEmpty()) "连上了，但这台机器上没有未归档的会话" else null
                     )
                 }
             }.onFailure { e ->

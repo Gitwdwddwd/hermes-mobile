@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -192,17 +193,42 @@ fun SessionListScreen(
 
         // ---------- 列表 ----------
         val list = st.visibleSessions
-        if (list.isEmpty() && !st.loading) {
+        if (st.loading && st.sessions.isEmpty()) {
+            // 首次加载：转圈
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    color = c.accent,
+                    strokeWidth = 2.5.dp,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        } else if (list.isEmpty()) {
+            Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
                 Text(
                     when {
                         st.query.isNotBlank() -> "没有匹配的会话"
-                        st.sessions.isEmpty() -> "这台机器上还没有会话"
-                        else -> "列表为空"
+                        st.error != null -> ""
+                        else -> "这台机器上还没有会话"
                     },
                     fontSize = 13.5.sp,
                     color = c.text3
                 )
+                if (st.error == null) {
+                    Spacer(Modifier.height(12.dp))
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(100))
+                            .background(c.card)
+                            .clickable(onClick = onRetry)
+                            .padding(horizontal = 18.dp, vertical = 9.dp)
+                    ) {
+                        Text("刷新", fontSize = 13.sp, color = c.text)
+                    }
+                }
             }
         } else {
             LazyColumn(
@@ -210,6 +236,31 @@ fun SessionListScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                item {
+                    // 顶部一行：会话数 + 刷新
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "${list.size} 个会话",
+                            fontSize = 11.5.sp,
+                            color = c.text3,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            "刷新",
+                            fontSize = 12.sp,
+                            color = c.accent,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onRetry)
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                }
                 items(list, key = { it.id }) { s ->
                     SessionCard(s, c) { onOpen(s) }
                 }
