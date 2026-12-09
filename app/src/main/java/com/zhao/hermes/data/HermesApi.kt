@@ -39,6 +39,9 @@ class HermesApi(private val server: Server) {
     @Volatile
     private var cookie: String? = null
 
+    /** 供 WebSocket 层复用登录态 */
+    fun cookieForSocket(): String? = cookie
+
     private fun base(): String = server.baseUrl.trimEnd('/')
 
     private fun str(o: JsonObject, vararg names: String): String {
@@ -279,14 +282,25 @@ class HermesApi(private val server: Server) {
 
     // ---------------- 发送 ----------------
 
+    /** 懒建的 WebSocket 连接，用于发消息 */
+    private var socket: GatewaySocket? = null
+
+    private fun socketOf(): GatewaySocket =
+        socket ?: GatewaySocket(server, { cookie }).also { socket = it }
+
     /**
-     * 发消息。
-     *
-     * Hermes 走 WebSocket（/api/webapp/socket-ticket -> /api/ws），暂未实现。
-     * 这里返回明确错误，避免上层误以为发送成功。
+     * 发消息。走 WebSocket 的 prompt.submit（实测唯一路径）。
      */
-    suspend fun send(sessionId: String, text: String): Result<Unit> = withContext(Dispatchers.IO) {
-        Result.failure(IllegalStateException("发送功能还在做：Hermes 走 WebSocket，需要单独接"))
+    suspend fun send(sessionId: String, text: String): Result<Unit> {
+        if (cookie.isNullOrBlank()) {
+            return Result.failure(IllegalStateException("还没登录，先填密码"))
+        }
+        return socketOf().submitPrompt(sessionId, text)
+    }
+
+    fun closeSocket() {
+        runCatching { socket?.close() }
+        socket = null
     }
 }
 

@@ -43,7 +43,8 @@ fun ChatScreen(
     voiceMode: Boolean,
     c: C,
     onBack: () -> Unit,
-    onSend: (String, Int) -> Unit
+    onSend: (String, Int) -> Unit,
+    onRefresh: () -> Unit
 ) {
     var input by remember { mutableStateOf("") }
     var recording by remember { mutableStateOf(false) }
@@ -103,7 +104,7 @@ fun ChatScreen(
                     }
                 }
 
-                GhostBtn(Icons.Outlined.MoreVert, c) { }
+                GhostBtn(Icons.Outlined.Refresh, c, onClick = onRefresh)
             }
 
             // ---------- 消息 ----------
@@ -120,6 +121,7 @@ fun ChatScreen(
                 if (sending) {
                     item { TypingIndicator(c) }
                 }
+                item { Spacer(Modifier.height(4.dp)) }
             }
 
             // ---------- 输入区 ----------

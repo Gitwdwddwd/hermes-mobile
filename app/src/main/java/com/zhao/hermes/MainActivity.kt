@@ -87,8 +87,12 @@ private fun App(vm: MainViewModel = viewModel()) {
                         serverName = st.curServer?.name ?: "",
                         voiceMode = st.voiceMode,
                         c = c,
-                        onBack = { vm.closeSession() },
-                        onSend = { t, sec -> vm.send(t, sec) }
+                        onBack = {
+                            vm.closeSession()
+                            vm.refresh()   // 返回列表时刷一次，标题/条数会更新
+                        },
+                        onSend = { t, sec -> vm.send(t, sec) },
+                        onRefresh = { vm.refreshMessages() }
                     )
 
                     tab == Tab.Chat -> SessionListScreen(

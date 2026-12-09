@@ -253,25 +253,53 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
         viewModelScope.launch {
             val a = api
-            if (a != null) {
-                // 尝试真实发送；失败也保留本地回显，提示用户
-                val r = a.send(sess.id, text)
-                if (r.isFailure) {
-                    _s.update {
-                        it.copy(
-                            sending = false,
-                            toast = "发送失败：" + (r.exceptionOrNull()?.message ?: "")
-                        )
-                    }
-                    return@launch
+            if (a == null) {
+                _s.update { it.copy(sending = false, toast = "还没连上服务器") }
+                return@launch
+            }
+            val r = a.send(sess.id, text)
+            if (r.isFailure) {
+                _s.update {
+                    it.copy(
+                        sending = false,
+                        toast = "发送失败：" + (r.exceptionOrNull()?.message ?: "")
+                    )
                 }
-                // 稍等再拉一次消息
-                kotlinx.coroutines.delay(1200)
-                a.fetchMessages(sess.id).onSuccess { m ->
+                return@launch
+            }
+
+            // 发出去了，开始轮询等 agent 回复（最多 90 秒）
+            val before = st.messages.size
+            var waited = 0
+            while (waited < 90_000) {
+                kotlinx.coroutines.delay(2000)
+                waited += 2000
+                val got = a.fetchMessages(sess.id)
+                if (got.isSuccess) {
+                    val m = got.getOrNull().orEmpty()
                     if (m.isNotEmpty()) _s.update { it.copy(messages = m) }
+                    // 消息数比刚发出时多，说明已经在回
+                    if (m.size > before + 1) {
+                        // 再给它 4 秒把这一段说完
+                        kotlinx.coroutines.delay(4000)
+                        a.fetchMessages(sess.id).onSuccess { last ->
+                            if (last.isNotEmpty()) _s.update { it.copy(messages = last) }
+                        }
+                        break
+                    }
                 }
             }
             _s.update { it.copy(sending = false) }
+        }
+    }
+
+    /** 手动刷新当前会话的消息 */
+    fun refreshMessages() {
+        val sess = _s.value.curSession ?: return
+        viewModelScope.launch {
+            api?.fetchMessages(sess.id)?.onSuccess { m ->
+                if (m.isNotEmpty()) _s.update { it.copy(messages = m) }
+            }
         }
     }
 
