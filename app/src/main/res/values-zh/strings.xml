@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hermes</string>
+    <string name="loading">正在加载…</string>
+    <string name="error_title">连不上你的 Hermes</string>
+    <string name="error_hint">请确认电脑处于开机状态，且手机和电脑都连在同一个 Tailscale 网络里。</string>
+    <string name="retry">重试</string>
+    <string name="change_address">修改地址</string>
+    <string name="address_title">服务器地址</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="saved">已保存，正在重新加载…</string>
+</resources>

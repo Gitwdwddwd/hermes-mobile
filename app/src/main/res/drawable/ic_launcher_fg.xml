@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 白色 H 形（Hermes 首字母） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,34h7v15h26v-15h7v40h-7v-18h-26v18h-7z" />
+</vector>

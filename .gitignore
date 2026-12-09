@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild
+.cxx
+*.apk
+*.keystore
+
+# 设计稿与预览，不进仓库
+prototype/
+preview/
+_design/
