@@ -187,7 +187,7 @@ fun ServerPanel(
         Text("选择服务器", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = c.text)
         Spacer(Modifier.height(3.dp))
         Text(
-            "两台机器各自独立，会话与记忆互不影响。切换后自动重连，不用重新登录。",
+            "点一行填地址和密码。已选中的那台点一下就是进去编辑。",
             fontSize = 12.5.sp, color = c.text2, lineHeight = 18.sp
         )
         Spacer(Modifier.height(14.dp))
@@ -200,7 +200,8 @@ fun ServerPanel(
                     .padding(bottom = 9.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .background(c.card)
-                    .clickable { onPick(s.id) }
+                    // 已选中的行 -> 进编辑；未选中 -> 切换
+                    .clickable { if (on) onEdit(s.id) else onPick(s.id) }
                     .padding(13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -226,10 +227,10 @@ fun ServerPanel(
                         fontSize = 11.5.sp, color = c.text3, maxLines = 1
                     )
                     Text(
-                        if (s.baseUrl.isBlank()) "○ 待配置" else "● 已配置",
+                        if (on) "● 当前使用 · 点此编辑" else "○ 点此切换",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (s.baseUrl.isBlank()) c.warnTx else c.okTx
+                        color = if (on) c.okTx else c.text3
                     )
                 }
                 if (on) {
@@ -246,10 +247,20 @@ fun ServerPanel(
                             modifier = Modifier.size(13.dp)
                         )
                     }
-                } else {
+                    Spacer(Modifier.width(8.dp))
+                }
+                // 一直显示铅笔，点它直接进编辑
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(c.seg)
+                        .clickable { onEdit(s.id) },
+                    contentAlignment = Alignment.Center
+                ) {
                     Icon(
                         Icons.Outlined.Edit, null,
-                        tint = c.text3, modifier = Modifier.size(16.dp)
+                        tint = c.text2, modifier = Modifier.size(15.dp)
                     )
                 }
             }

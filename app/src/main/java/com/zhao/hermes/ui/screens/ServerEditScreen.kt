@@ -78,7 +78,8 @@ fun ServerEditScreen(
             Field("用户名", user, c, "boss") { user = it }
             Spacer(Modifier.height(12.dp))
             Field(
-                "密码", pwd, c, "留空则不修改",
+                "密码", pwd, c, "填 hermes2026",
+                hint = "这是电脑上 Hermes 的登录密码。默认是 hermes2026。已保存过就留空不改。",
                 password = true
             ) { pwd = it }
 

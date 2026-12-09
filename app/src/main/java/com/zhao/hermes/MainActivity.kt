@@ -100,7 +100,12 @@ private fun App(vm: MainViewModel = viewModel()) {
                         onQuery = { vm.setQuery(it) },
                         onOpen = { vm.openSession(it) },
                         onRetry = { vm.refresh() },
-                        onConfig = { serverPanel = true }
+                        // 「去设置」直接打开当前服务器的编辑页，省掉中间那层面板
+                        onConfig = {
+                            editing = st.servers.firstOrNull { it.id == st.curServerId }
+                                ?: st.servers.firstOrNull()
+                                ?: Server(id = "home", name = "家里电脑", baseUrl = "")
+                        }
                     )
 
                     tab == Tab.Cron -> CronScreen(st.cronJobs, c) { vm.toast(it) }
