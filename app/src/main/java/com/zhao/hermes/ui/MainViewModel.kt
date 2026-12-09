@@ -40,7 +40,10 @@ data class UiState(
     val error: String? = null,
     val toast: String? = null,
 
-    val cronJobs: List<CronJob> = emptyList()
+    val cronJobs: List<CronJob> = emptyList(),
+
+    /** 当前服务器已保存的密码长度，用于界面上核对（不显示明文） */
+    val savedPwdLen: Int = 0
 ) {
     val curServer: Server?
         get() = servers.firstOrNull { it.id == curServerId }
@@ -136,7 +139,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val idx = list.indexOfFirst { it.id == server.id }
             if (idx >= 0) list[idx] = server else list.add(server)
             prefs.saveServers(list)
-            if (!password.isNullOrBlank()) prefs.setPassword(server.id, password)
+            if (!password.isNullOrBlank()) {
+                prefs.setPassword(server.id, password)
+            }
+            _s.update { it.copy(savedPwdLen = prefs.passwordOf(server.id).length) }
             _s.update { it.copy(servers = list) }
             apiCache.remove(server.id)
             if (server.id == _s.value.curServerId) {
@@ -163,6 +169,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _s.update { it.copy(loading = true, error = null) }
             val a = api ?: apiOf(srv) ?: return@launch
             val pwd = prefs.passwordOf(srv.id)
+            _s.update { it.copy(savedPwdLen = pwd.length) }
 
             // 先测可达
             val ping = a.ping()

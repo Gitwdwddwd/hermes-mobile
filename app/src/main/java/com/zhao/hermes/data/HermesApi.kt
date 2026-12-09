@@ -42,6 +42,17 @@ class HermesApi(private val server: Server) {
     /** 供 WebSocket 层复用登录态 */
     fun cookieForSocket(): String? = cookie
 
+    /**
+     * 清洗用户输入。
+     * 实测：密码尾部多一个空格 -> 401 Invalid credentials。
+     * 中文输入法还容易混入全角空格和零宽字符，一并去掉。
+     */
+    private fun clean(raw: String): String =
+        raw.replace("\u3000", "")      // 全角空格
+           .replace("\u200B", "")      // 零宽空格
+           .replace("\uFEFF", "")      // BOM
+           .trim()
+
     private fun base(): String = server.baseUrl.trimEnd('/')
 
     private fun str(o: JsonObject, vararg names: String): String {
@@ -96,10 +107,13 @@ class HermesApi(private val server: Server) {
                 }
             }.getOrDefault("basic")
 
+            val user2 = clean(server.username).ifBlank { "boss" }
+            val pass2 = clean(password)
+
             val payload = buildJsonObject {
                 put("provider", provider)
-                put("username", server.username)
-                put("password", password)
+                put("username", user2)
+                put("password", pass2)
             }.toString().toRequestBody("application/json".toMediaType())
 
             client.newCall(

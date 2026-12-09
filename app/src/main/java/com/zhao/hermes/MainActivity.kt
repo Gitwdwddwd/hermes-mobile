@@ -72,6 +72,7 @@ private fun App(vm: MainViewModel = viewModel()) {
                 when {
                     editing != null -> ServerEditScreen(
                         server = editing!!,
+                        savedPwdLen = st.savedPwdLen,
                         c = c,
                         onBack = { editing = null },
                         onSave = { s, pwd ->
